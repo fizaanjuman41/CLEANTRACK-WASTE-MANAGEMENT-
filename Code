@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CleanTrack🌿 – Waste Management App</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; transition: background 0.5s ease; }
+    body.login-mode {
+      background: url('https://www.shutterstock.com/image-photo/4r-principle-reduce-reuse-repair-260nw-2380036925.jpg') no-repeat center center fixed;
+      background-size: cover;
+    }
+
+    header { background-color: #2e8b57; color: white; padding: 1.5rem; text-align: center; }
+    .nav { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: #e6f2ea; padding: 1rem; }
+    .nav button, button {
+      background: #2e8b57; color: white; border: none; padding: 10px 15px;
+      border-radius: 5px; font-size: 1rem; cursor: pointer;
+    }
+    .hidden { display: none; }
+    .page { display: none; padding: 1.5rem; }
+    .page.active { display: block; }
+
+    .feature, form, .tips, .status, .report, .reminder-display, .tracker {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 1rem; border-radius: 10px; max-width: 600px;
+      margin: 1rem auto; box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    }
+    .report { background: rgba(255, 255, 255, 0.4) !important; }
+    label, input, select, textarea { display: block; width: 100%; margin-bottom: 0.8rem; }
+    input, select, textarea {
+      padding: 0.6rem; border: 1px solid #ccc; border-radius: 5px;
+    }
+
+    footer { background: #2e8b57; color: white; text-align: center; padding: 1rem; margin-top: 2rem; }
+
+    .login-box {
+      background: white; padding: 20px; border-radius: 10px;
+      box-shadow: 0 0 10px #ccc; max-width: 400px; margin: 50px auto;
+    }
+    
+
+    .reminder-confirmation { color: green; font-weight: bold; }
+    #map {
+      height: 400px;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+    #notificationList {
+      padding: 1rem;
+      background: #fefefe;
+      border-radius: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .notification {
+      margin-bottom: 1rem;
+      padding: 0.8rem;
+      background: #eaf9ea;
+      border-left: 5px solid #2e8b57;
+      border-radius: 5px;
+      position: relative;
+    }
+    .notification button {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: crimson;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+     .notification.new {
+      animation: fadeInHighlight 1s ease-in-out;
+    }
+    @keyframes fadeInHighlight {
+      from { background-color: #c9f7c9; }
+      to { background-color: #eaf9ea; }
+    }
+    @media (max-width: 600px) {
+      input, select, textarea, button {
+        font-size: 1rem;
+      }
+      .nav {
+        flex-direction: column;
+      }
+    }
+    .dark-mode {
+      background: #121212;
+      color: #f0f0f0;
+    }
+    header {
+      text-align: center;
+      padding: 1rem;
+      background: #4caf50;
+      color: white;
+    }
+    #profileContainer {
+      max-width: 700px;
+      margin: 2rem auto;
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .dark-mode #profileContainer {
+      background: #1f1f1f;
+    }
+     body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #e9f5ec;
+      color: #333;
+    }
+
+    header {
+      background: #2e8b57;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    button {
+      background: #2e8b57;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-top: 0.5rem;
+    }
+
+    button:hover {
+      background: #256d46;
+    }
+
+    .page {
+      padding: 2rem;
+    }
+
+    .profile-box {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      margin-bottom: 1rem;
+    }
+
+    input[type="text"], input[type="password"], input[type="file"] {
+      width: 100%;
+      padding: 0.5rem;
+      margin: 0.5rem 0;
+    }
+
+    .dark-mode {
+      background: #121212;
+      color: #f1f1f1;
+    }
+
+    .dark-mode .profile-box {
+      background: #1e1e1e;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    }
+    .profile-section {
+      margin-bottom: 2rem;
+      padding: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+    }
+    .dark-mode .profile-section {
+      border-color: #444;
+    }
+    
+    
+    button {
+      background: #4caf50;
+      color: white;
+      cursor: pointer;
+      margin-bottom: 1rem;
+    }
+    
+    canvas {
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body class="login-mode">
+
+<!-- LOGIN/REGISTER BOX -->
+<div id="loginBox" class="login-box">
+  <h2>Login / Register to CleanTrack🌿</h2>
+  <input type="text" id="username" placeholder="Enter Your Name" />
+  <input type="password" id="password" placeholder="Enter Password" />
+  <button id="registerBtn">Register</button>
+  <button id="loginBtn">Login</button>
+</div>
+
+
+<div id="mainContent" class="hidden">
+  <header>
+    <h1>CleanTrack🌿</h1>
+    <p id="welcomeUser">Welcome!</p>
+  </header>
+
+  <div class="nav">
+    <button onclick="showPage('features')">🌿 Features</button>
+    <button onclick="showPage('reminder')">🛎 Reminder</button>
+    <button onclick="showPage('log')">📊 Log</button>
+    <button onclick="showPage('tips')">♻ Tips</button>
+    <button onclick="showPage('status')">📍 Status</button>
+    <button onclick="showPage('tracker')">🚛 Van Tracker</button>
+    <button onclick="showPage('report')">📸 Report</button>
+    <button onclick="showPage('notifications')">🔔 Notifications</button>
+    <button onclick="showPage('profile')">🧑‍💼 Profile</button>
+    <button onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <div id="features" class="page active">
+    <h2>🌿 Key Features</h2>
+    <div class="feature">🗓 Reminders for waste collection</div>
+    <div class="feature">📊 Track weekly/daily waste amounts</div>
+    <div class="feature">♻ Segregation tips & disposal guides</div>
+    <div class="feature">🏆 Monthly eco-challenges & rewards</div>
+    <div class="feature">📍 Community waste status</div>
+    <div class="feature">📢 Cleanup drive notifications</div>
+    <div class="feature">🚛 Live Garbage Van Tracker</div>
+    <footer>
+      &copy; 2025 CleanTrack. Building cleaner communities together.
+    </footer>
+  </div>
+
+  <div id="reminder" class="page">
+    <h2>🛎 Set Waste Collection Reminders</h2>
+    <form id="dryReminderForm">
+      <h3>Dry Waste Reminder</h3>
+      <label for="dryReminderTime">Time:</label>
+      <input type="time" id="dryReminderTime" />
+      <button type="submit">Set Dry Reminder</button>
+    </form>
+    <div class="reminder-display" id="dryDisplay"></div>
+
+    <form id="wetReminderForm">
+      <h3>Wet Waste Reminder</h3>
+      <label for="wetReminderTime">Time:</label>
+      <input type="time" id="wetReminderTime" />
+      <button type="submit">Set Wet Reminder</button>
+    </form>
+    <div class="reminder-display" id="wetDisplay"></div>
+
+    <form id="recyclableReminderForm">
+      <h3>Recyclable Waste Reminder</h3>
+      <label for="recyclableReminderTime">Time:</label>
+      <input type="time" id="recyclableReminderTime" />
+      <button type="submit">Set Recyclable Reminder</button>
+    </form>
+    <div class="reminder-display" id="recyclableDisplay"></div>
+    <footer>
+      &copy; 2025 CleanTrack. Building cleaner communities together.
+    </footer>
+  </div>
+
+  <div id="tracker" class="page">
+    <h2>🚛 Garbage Van Tracker</h2>
+    <div class="tracker">
+      <div id="map"></div>
+      <p><strong>Status:</strong> Garbage van is expected between <strong>8:00 AM</strong> and <strong>10:00 AM</strong>.</p>
+      <p><strong>Last Seen:</strong> Sector 12, 7:45 AM</p>
+      <p><strong>Next Expected:</strong> Sector 14, 8:05 AM</p>
+    </div>
+    <footer>
+      &copy; 2025 CleanTrack. Building cleaner communities together.
+    </footer>
+  </div>
+  
+
+  
+  <div id="log" class="page">
+  <h2>📊 Waste Log</h2>
+
+  <!-- Waste Input Form -->
+  <form id="logForm">
+    <label>Wet Waste (kg):
+      <input type="number" id="wetWaste" step="0.1" />
+    </label>
+    <label>Dry Waste (kg):
+      <input type="number" id="dryWaste" step="0.1" />
+    </label>
+    <label>Recyclables (kg):
+      <input type="number" id="recyclables" step="0.1" />
+    </label>
+    <button class="btn" type="button" onclick="calculateTotalWaste()">Total Waste</button>
+  </form>
+
+  <!-- Result Summary Box (hidden initially) -->
+  <form id="totalForm" class="summary-box" style="display: none;">
+    <h3>✅ Total Waste Submitted</h3>
+    <label>Total Waste (kg):
+      <input type="text" id="totalOnly" readonly />
+    </label>
+    <h4>Breakdown:</h4>
+    <ul>
+      <li>Wet Waste: <span id="wetSum">0</span> kg</li>
+      <li>Dry Waste: <span id="drySum">0</span> kg</li>
+      <li>Recyclables: <span id="recSum">0</span> kg</li>
+    </ul>
+    <button type="button" onclick="goBackToLog()">🔁 Log More Waste</button>
+  </form>
+  <footer>
+      &copy; 2025 CleanTrack. Building cleaner communities together.
+    </footer>
+</div>
+<script>
+function calculateTotalWaste() {
+  const wet = parseFloat(document.getElementById("wetWaste").value) || 0;
+  const dry = parseFloat(document.getElementById("dryWaste").value) || 0;
+  const rec = parseFloat(document.getElementById("recyclables").value) || 0;
+  const total = wet + dry + rec;
+
+  document.getElementById("wetSum").innerText = wet.toFixed(1);
+  document.getElementById("drySum").innerText = dry.toFixed(1);
+  document.getElementById("recSum").innerText = rec.toFixed(1);
+  document.getElementById("totalOnly").value = total.toFixed(1);
+
+  document.getElementById("logForm").style.display = "none";
+  document.getElementById("totalForm").style.display = "block";
+
+  addNotification(`📊 Waste logged: Wet ${wet}kg, Dry ${dry}kg, Recyclables ${rec}kg. Total: ${total}kg.`);
+}
+
+function goBackToLog() {
+  document.getElementById("logForm").style.display = "block";
+  document.getElementById("totalForm").style.display = "none";
+}
+
+</script>
+  <div id="tips" class="page">
+    <h2>💡 Waste Management Tips</h2>
+    <div class="tips">🟢 Separate wet and dry waste daily before disposal.</div>
+    <div class="tips">🟤 Compost organic waste like food scraps and leaves.</div>
+    <div class="tips">🔁 Reuse containers, jars, and old clothes creatively.</div>
+    <div class="tips">🛍 Use cloth or jute bags instead of plastic ones.</div>
+    <div class="tips">🔋 Dispose of batteries and electronics at e-waste centers.</div>
+    <div class="tips">🌿 Encourage your community to practice waste segregation.</div>
+    <div class="tips">♻ Use labeled bins for different waste types.</div>
+    <form id="tipForm">
+      <input type="text" id="tipInput" placeholder="Enter a new tip" required />
+      <button type="submit">Add Tip</button>
+    </form>
+
+    <ul id="tipList"></ul>
+    <footer>
+      &copy; 2025 CleanTrack. Building cleaner communities together.
+    </footer>
+  </div>
+
+
+<script>
+  const tipForm = document.getElementById("tipForm");
+  const tipInput = document.getElementById("tipInput");
+  const tipList = document.getElementById("tipList");
+
+  let userTips = JSON.parse(localStorage.getItem("wasteTips")) || [];
+
+  function displayTips() {
+    tipList.innerHTML = ""; // Clear user-added tips
+
+    userTips.forEach((tip, index) => {
+      const div = document.createElement("div");
+      div.className = "tips";
+      div.innerHTML = `
+        ${tip}
+        <button 
+          style="float: right; margin-left: 10px; background: crimson; color: white; border: none; padding: 4px 8px; border-radius: 5px; cursor: pointer;"
+          onclick="deleteTip(${index})"
+        >Delete</button>
+      `;
+      tipList.appendChild(div);
+    });
+  }
+
+  tipForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const newTip = tipInput.value.trim();
+    if (newTip) {
+      userTips.unshift(newTip); // Add to top
+      localStorage.setItem("wasteTips", JSON.stringify(userTips));
+      tipInput.value = "";
+      displayTips();
+    }
+  });
+
+  function deleteTip(index) {
+    userTips.splice(index, 1);
+    localStorage.setItem("wasteTips", JSON.stringify(userTips));
+    displayTips();
+  }
+
+  window.addEventListener("DOMContentLoaded", displayTips);
+</script>
+<style>
+  .status {
+    background: #f0f0f0;
+    padding: 1rem;
+    border-radius: 8px;
+    margin: 0.5rem 0;
+    font-size: 1rem;
+    width: 90%;
+    max-width: 600px;
+  }
+
+  select, button {
+    padding: 0.5rem;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+  }
+</style>;
+  <div id="status" class="page">
+
+  
+
+    <h2>📍 Community Waste Status</h2>
+    <div class="status">🟢 <strong>Green Zone:</strong> Excellent segregation and timely collection. Keep up the great work!</div>
+    <div class="status">🔵 <strong>Blue Zone:</strong> Moderate segregation. Some dry/wet waste mixing observed.</div>
+    <div class="status">🟡 <strong>Yellow Zone:</strong> Irregular pickup or overflowing bins. Needs reporting and attention.</div>
+    <div class="status">🔴 <strong>Red Zone:</strong> Poor waste management. No segregation or repeated dumping violations.</div>
+    <form id="zoneForm" style="margin-top: 1rem;">
+      <label for="selectedZone">Select Your Area's Zone:</label><br>
+      <select id="selectedZone">
+        <option value="">--Choose Zone--</option>
+        <option value="green">🟢 Green</option>
+        <option value="blue">🔵 Blue</option>
+        <option value="yellow">🟡 Yellow</option>
+        <option value="red">🔴 Red</option>
+      </select>
+      <br><br>
+      <button type="submit">Save My Zone</button>
+    </form>
+    <div id="zoneBox" class="status" style="display: none;">
+      <strong>Selected Zone:</strong> <span id="zoneDisplay"></span>
+      <br><br>
+      <button onclick="deleteZone()" style="background: crimson; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer;">Delete Zone</button>
+    </div>
+    <footer>
+      &copy; 2025 CleanTrack. Building cleaner communities together.
+    </footer>
+  </div>
+ <script>
+  const zoneForm = document.getElementById('zoneForm');
+  const selectedZone = document.getElementById('selectedZone');
+  const zoneDisplay = document.getElementById('zoneDisplay');
+  const zoneBox = document.getElementById('zoneBox');
+
+  zoneForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const zone = selectedZone.value;
+    if (zone) {
+      const zoneMap = {
+        green: "🟢 Green Zone",
+        blue: "🔵 Blue Zone",
+        yellow: "🟡 Yellow Zone",
+        red: "🔴 Red Zone"
+      };
+      const displayText = zoneMap[zone] || zone;
+      localStorage.setItem('userZone', zone);
+      zoneDisplay.innerText = displayText;
+      zoneBox.style.display = 'block';
+      zoneForm.style.display = 'none';
+    } else {
+      alert("Please select a zone before saving.");
+    }
+  });
+
+  function deleteZone() {
+    localStorage.removeItem('userZone');
+    zoneDisplay.innerText = '';
+    zoneBox.style.display = 'none';
+    zoneForm.style.display = 'block';
+    selectedZone.value = '';
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedZone = localStorage.getItem('userZone');
+    if (savedZone) {
+      const zoneMap = {
+        green: "🟢 Green Zone",
+        blue: "🔵 Blue Zone",
+        yellow: "🟡 Yellow Zone",
+        red: "🔴 Red Zone"
+      };
+      zoneDisplay.innerText = zoneMap[savedZone] || savedZone;
+      zoneBox.style.display = 'block';
+      zoneForm.style.display = 'none';
+    }
+  });
+</script>
+  <style>
+  .status {
+    background: #f0f0f0;
+    padding: 1rem;
+    border-radius: 8px;
+    margin: 0.5rem 0;
+    font-size: 1rem;
+    width: 90%;
+    max-width: 600px;
+  }
+
+  select, button {
+    padding: 0.5rem;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+  }
+</style>
+
+  <div id="report" class="page">
+  <h2>📸 Report Waste Issues</h2>
+  <form id="reportForm">
+    <label for="issue">Describe the Issue:</label>
+    <textarea id="issue" rows="4" placeholder="E.g., Garbage not picked up..."></textarea>
+
+    <label for="photo">Upload a Photo (optional):</label>
+    <input type="file" id="photo" accept="image/*" />
+    
+    <!-- Image preview container -->
+    <div id="imagePreview" style="margin-top: 1rem;"></div>
+
+    <button type="submit">Submit Report</button>
+  </form>
+</div>
+  <script>
+  const photoInput = document.getElementById("photo");
+  const imagePreview = document.getElementById("imagePreview");
+  const reportForm = document.getElementById("reportForm");
+
+  // Show image preview when a file is selected
+  photoInput.addEventListener("change", function () {
+    const file = this.files[0];
+    imagePreview.innerHTML = ""; // clear previous preview
+
+    if (file && file.type.startsWith("image/")) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = document.createElement("img");
+        img.src = e.target.result;
+        img.style.maxWidth = "100%";
+        img.style.borderRadius = "10px";
+        img.alt = "Uploaded Issue Image";
+        imagePreview.appendChild(img);
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Optional: Handle form submission
+  reportForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const issueText = document.getElementById("issue").value.trim();
+    if (!issueText) {
+      alert("Please describe the issue.");
+      return;
+    }
+    alert("Report submitted! (Demo - image is not actually uploaded anywhere)");
+    reportForm.reset();
+    imagePreview.innerHTML = "";
+  });
+</script>
+<!-- 🔔 Notification Center Page -->
+<div id="notifications" class="page">
+  <h2>🔔 Notification Center</h2>
+  <div id="notificationList" class="feature">
+    <p>No notifications yet.</p>
+  </div>
+  <button onclick="clearAllNotifications()" style="background:#555; color:white; padding:8px 12px; border:none; border-radius:5px; margin:10px 0;">🗑 Clear All</button>
+
+  <!-- Test buttons -->
+  <div style="margin-top: 20px;">
+    <button onclick="logLogin()" style="background:#4CAF50; color:white; padding:8px 12px; border:none; border-radius:5px; margin:5px;">Test Login</button>
+    <button onclick="logLogout()" style="background:#f44336; color:white; padding:8px 12px; border:none; border-radius:5px; margin:5px;">Test Logout</button>
+    <button onclick="logReminder()" style="background:#2196F3; color:white; padding:8px 12px; border:none; border-radius:5px; margin:5px;">Test Reminder</button>
+  </div>
+  
+</div>
+
+<!-- 🔔 Styles -->
+<style>  
+  #notificationList {
+    padding: 1rem;
+    background: #fefefe;
+    border-radius: 10px;
+  }
+  .notification {
+    margin-bottom: 1rem;
+    padding: 0.8rem;
+    background: #eaf9ea;
+    border-left: 5px solid #2e8b57;
+    border-radius: 5px;
+    position: relative;
+  }
+  .notification button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: crimson;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+</style>
+
+<!-- 🔔 Script -->
+<script>
+  let notifications = [];
+
+  function getCurrentISTTime() {
+    const now = new Date();
+    let hours = now.getHours();
+    let minutes = now.getMinutes();
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    const formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+    return `${hours}:${formattedMinutes} ${ampm}`;
+  }
+
+  function saveNotifications() {
+    localStorage.setItem("notifications", JSON.stringify(notifications));
+  }
+
+  function loadNotifications() {
+    const stored = localStorage.getItem("notifications");
+    if (stored) {
+      notifications = JSON.parse(stored);
+    }
+  }
+
+  function addNotification(msg) {
+    const entry = {
+      message: msg,
+      time: getCurrentISTTime()
+    };
+    notifications.unshift(entry);
+    saveNotifications();
+    displayNotifications();
+    console.log('Added notification at:', entry.time);
+  }
+
+  function displayNotifications() {
+    const container = document.getElementById("notificationList");
+    if (!container) return;
+
+    if (notifications.length === 0) {
+      container.innerHTML = "<p>No notifications yet.</p>";
+      return;
+    }
+
+    container.innerHTML = notifications.map((n, index) =>
+      `<div class="notification">
+        <strong>${n.time}</strong><br>${n.message}
+        <button onclick="deleteNotification(${index})">Delete</button>
+      </div>`
+    ).join("");
+  }
+
+  function deleteNotification(index) {
+    notifications.splice(index, 1);
+    saveNotifications();
+    displayNotifications();
+  }
+
+  function clearAllNotifications() {
+    if (confirm("Are you sure you want to delete all notifications?")) {
+      notifications = [];
+      saveNotifications();
+      displayNotifications();
+    }
+  }
+
+  // Logging functions
+  function logLogin() {
+    addNotification("🟢 Logged in");
+  }
+
+  function logLogout() {
+    addNotification("🔴 Logged out");
+  }
+
+  function logReminder() {
+    addNotification("⏰ Reminder set");
+  }
+
+  function logWaste() {
+    addNotification("🗑️ Waste logged");
+  }
+
+  // Initialize on page load
+  window.addEventListener("DOMContentLoaded", () => {
+    loadNotifications();
+    displayNotifications();
+  });
+ 
+</script>
+
+
+
+ 
+  <div id="profile" class="page">
+    <h2>🧑‍💼 User Profile</h2>
+
+    <div class="profile-box">
+      <h3>👤 Basic Info</h3>
+      <img id="avatarImg" class="avatar" src="https://via.placeholder.com/100" alt="User Avatar" />
+      <input type="file" id="avatarUpload" accept="image/*" />
+      <p><strong>Username:</strong> <span id="profileUsername">User</span></p>
+      <p><strong>Total Waste Logged:</strong> <span id="profileTotalWaste">0</span> kg</p>
+      <p><strong>Last Login:</strong> <span id="lastLoginTime">--</span></p>
+      <button onclick="saveProfile()">💾 Save Profile</button>
+      <footer>
+      &copy; 2025 CleanTrack. Building cleaner communities together.
+    </footer>
+    </div>
+
+    <div class="profile-box">
+      <h3>✏️ Edit Username</h3>
+      <input type="text" id="newUsername" placeholder="New Username" />
+      <button onclick="updateUsername()">Update Username</button>
+    </div>
+
+    <div class="profile-box">
+      <h3>🔒 Change Password</h3>
+      <input type="password" id="newPassword" placeholder="New Password" />
+      <button onclick="updatePassword()">Update Password</button>
+    
+    </div>
+
+    <div class="profile-box">
+      <h3>🗑️ Delete Account</h3>
+      <button onclick="deleteAccount()" style="background: crimson;">Delete My Account</button>
+    </div>
+  </div>
+
+  <script>
+    let currentUsername = localStorage.getItem("username") || "User";
+    let totalWaste = parseFloat(localStorage.getItem("totalWaste")) || 0;
+
+    function toggleDarkMode() {
+      document.body.classList.toggle("dark-mode");
+      localStorage.setItem("darkMode", document.body.classList.contains("dark-mode"));
+    }
+
+    document.getElementById("avatarUpload").addEventListener("change", function () {
+      const file = this.files[0];
+      if (file && file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const dataURL = e.target.result;
+          localStorage.setItem("userAvatar", dataURL);
+          document.getElementById("avatarImg").src = dataURL;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function updateUsername() {
+      const newUsername = document.getElementById("newUsername").value.trim();
+      if (!newUsername) return alert("Enter a new username.");
+      localStorage.setItem("username", newUsername);
+      currentUsername = newUsername;
+      alert("Username updated!");
+      updateProfilePage();
+    }
+
+    function updatePassword() {
+      const newPassword = document.getElementById("newPassword").value.trim();
+      if (!newPassword) return alert("Enter a new password.");
+      localStorage.setItem("password", newPassword);
+      alert("Password updated!");
+    }
+    function saveProfile() {
+      const username = document.getElementById("usernameInput").value.trim();
+      const password = document.getElementById("passwordInput").value.trim();
+      const avatar = document.getElementById("avatarImg").src;
+
+      if (username) localStorage.setItem("username", username);
+      if (password) localStorage.setItem("password", password);
+      if (avatar) localStorage.setItem("userAvatar", avatar);
+
+      localStorage.setItem("lastLogin", new Date().toLocaleString());
+
+      loadProfile();
+      alert("✅ Profile saved successfully!");
+    }
+
+
+    function deleteAccount() {
+      if (!confirm("Are you sure you want to delete your account?")) return;
+      localStorage.clear();
+      alert("Account deleted.");
+      location.reload();
+    }
+
+    let chartInstance;
+    function updateWasteChart(wet = 0, dry = 0, rec = 0) {
+      const ctx = document.getElementById("wasteChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "pie",
+        data: {
+          labels: ["Wet", "Dry", "Recyclables"],
+          datasets: [{
+            data: [wet, dry, rec],
+            backgroundColor: ["#a4de02", "#f4a261", "#2a9d8f"]
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: "bottom" }
+          }
+        }
+      });
+    }
+
+    function updateProfilePage() {
+      document.getElementById("profileUsername").innerText = currentUsername;
+      document.getElementById("profileTotalWaste").innerText = totalWaste.toFixed(1);
+      document.getElementById("lastLoginTime").innerText = localStorage.getItem("lastLogin") || "N/A";
+    }
+
+    function loadProfileData() {
+      const avatar = localStorage.getItem("userAvatar");
+      if (avatar) document.getElementById("avatarImg").src = avatar;
+
+      const dark = localStorage.getItem("darkMode") === "true";
+      if (dark) document.body.classList.add("dark-mode");
+
+      const wet = parseFloat(localStorage.getItem("wet") || "0");
+      const dry = parseFloat(localStorage.getItem("dry") || "0");
+      const rec = parseFloat(localStorage.getItem("recyclable") || "0");
+      updateWasteChart(wet, dry, rec);
+
+      updateProfilePage();
+    }
+
+    if (!localStorage.getItem("lastLogin")) {
+      localStorage.setItem("lastLogin", new Date().toLocaleString());
+    }
+
+    window.addEventListener("DOMContentLoaded", loadProfileData);
+  </script>
+
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const reminders = {};
+  let canSetReminder = true;
+  let isBeeping = false;
+
+  const pageBackgrounds = {
+    features: "https://www.shutterstock.com/image-photo/blurred-greenery-background-copy-space-260nw-1796624599.jpg",
+    reminder: "https://img.freepik.com/free-vector/woman-kid-sorting-garbage-people-holding-trash-bag-near-different-bins-flat-vector-illustration-waste-sorting-trash-collection-concept_74855-10190.jpg",
+    log: "https://static.vecteezy.com/system/resources/thumbnails/035/315/379/small_2x/ai-generated-recycling-concept-3d-render-of-paper-and-paper-recycling-bin-on-green-background-generative-ai-photo.jpg",
+    tips: "https://thumbs.dreamstime.com/z/embracing-circular-economy-minimizing-waste-reuse-recycling-embracing-circular-economy-minimizing-waste-329517590.jpg",
+    status: "https://www.cleanindiatech.com/blog/wp-content/uploads/2022/05/wastemanagement-1024x577.jpg",
+    report: "https://img.freepik.com/free-vector/trash-pickup-worker-cleaning-dustbin-truck-man-carrying-trash-plastic-bag-flat-vector-illustration-city-service-waste-disposal-concept_74855-10181.jpg",
+    tracker: "https://media.istockphoto.com/id/1454818341/vector/waste-sorting-concept.jpg?s=612x612&w=0&k=20&c=WA9-CGH_73NN-6nhK1q4Qmr3mL8oybk0u0aqWdy0ubo=",
+    notifications: "https://www.shutterstock.com/image-photo/hand-using-smartphone-showing-bell-260nw-2312666159.jpg"
+  };
+
+  function addNotification(msg) {
+    const entry = {
+      message: msg,
+      time: new Date().toLocaleString()
+    };
+    let notifications = JSON.parse(localStorage.getItem("notifications") || "[]");
+    notifications.unshift(entry);
+    localStorage.setItem("notifications", JSON.stringify(notifications));
+    displayNotifications();
+  }
+
+  function displayNotifications() {
+    const container = document.getElementById("notificationList");
+    const notifications = JSON.parse(localStorage.getItem("notifications") || "[]");
+    container.innerHTML = notifications.length === 0
+      ? "<p>No notifications yet.</p>"
+      : notifications.map(n =>
+          `<div class="notification"><strong>${n.time}</strong><br>${n.message}</div>`
+        ).join("");
+  }
+
+  function getUsers() {
+    return JSON.parse(localStorage.getItem("users") || "{}");
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem("users", JSON.stringify(users));
+  }
+
+  document.getElementById("registerBtn").addEventListener("click", () => {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    if (!username || !password) {
+      alert("Please enter both username and password.");
+      return;
+    }
+    const users = getUsers();
+    if (users[username]) {
+      alert("User already registered. Please log in.");
+    } else {
+      users[username] = password;
+      saveUsers(users);
+      alert("Registered successfully! You can now log in.");
+    }
+  });
+
+  document.getElementById("loginBtn").addEventListener("click", () => {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+    if (!username || !password) {
+      alert("Please enter both username and password.");
+      return;
+    }
+    const users = getUsers();
+    if (!users[username]) {
+      alert("User not found. Please register first.");
+    } else if (users[username] !== password) {
+      alert("Incorrect password.");
+    } else {
+      alert("Login successful!");
+      addNotification(`🔓 ${username} logged in`);
+      loginSuccess(username);
+    }
+  });
+
+  function loginSuccess(username) {
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("mainContent").classList.remove("hidden");
+    document.getElementById("welcomeUser").innerText = `Welcome, ${username}!`;
+    document.body.classList.remove("login-mode");
+    document.body.style.background = "url('https://www.shutterstock.com/image-photo/blurred-greenery-background-copy-space-260nw-1796624599.jpg') no-repeat center center fixed";
+    document.body.style.backgroundSize = "cover";
+    initMap();
+    displayNotifications();
+  }
+
+  function logout() {
+    addNotification("🚪 User logged out");
+    setTimeout(() => location.reload(), 500);
+  }
+
+  ["dry", "wet", "recyclable"].forEach(type => {
+    document.getElementById(`${type}ReminderForm`).addEventListener("submit", e => {
+      e.preventDefault();
+      if (!canSetReminder) return alert("Please wait for the beep to finish.");
+      const time = document.getElementById(`${type}ReminderTime`).value;
+      if (time) {
+        reminders[type] = time;
+        document.getElementById(`${type}Display`).innerHTML = `<p class="reminder-confirmation">Your ${type} reminder is set for ${time}</p>`;
+        addNotification(`🛎 ${type.charAt(0).toUpperCase() + type.slice(1)} reminder set for ${time}`);
+        e.target.reset();
+      }
+    });
+  });
+
+  function playBeep() {
+    isBeeping = true;
+    canSetReminder = false;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 800;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    gain.gain.setValueAtTime(1, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    osc.stop(ctx.currentTime + 0.5);
+    setTimeout(() => { isBeeping = false; canSetReminder = true; }, 1000);
+  }
+
+  setInterval(() => {
+    const now = new Date();
+    const currentTime = now.toTimeString().slice(0, 5);
+    for (let type in reminders) {
+      if (reminders[type] === currentTime && !isBeeping && canSetReminder) {
+        playBeep();
+        alert(`${type.charAt(0).toUpperCase() + type.slice(1)} Waste Reminder Time!`);
+        document.getElementById(`${type}Display`).innerText = "";
+        delete reminders[type];
+      }
+    }
+  }, 1000);
+
+  function showPage(id) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+
+    if (pageBackgrounds[id]) {
+      document.body.style.backgroundImage = `url('${pageBackgrounds[id]}')`;
+      document.body.style.backgroundRepeat = "no-repeat";
+      document.body.style.backgroundPosition = "center center";
+      document.body.style.backgroundAttachment = "fixed";
+      document.body.style.backgroundSize = "cover";
+    }
+
+    if (id === "tracker") {
+      setTimeout(() => {
+        if (!window.map) {
+          initMap();
+        } else {
+          window.map.invalidateSize();
+        }
+      }, 300);
+    }
+  }
+
+  function calculateTotalWaste() {
+    const wet = parseFloat(document.getElementById("wetWaste").value) || 0;
+    const dry = parseFloat(document.getElementById("dryWaste").value) || 0;
+    const rec = parseFloat(document.getElementById("recyclables").value) || 0;
+    const total = wet + dry + rec;
+
+    document.getElementById("wetSum").innerText = wet.toFixed(1);
+    document.getElementById("drySum").innerText = dry.toFixed(1);
+    document.getElementById("recSum").innerText = rec.toFixed(1);
+    document.getElementById("totalOnly").value = total.toFixed(1);
+
+    document.getElementById("logForm").style.display = "none";
+    document.getElementById("totalForm").style.display = "block";
+
+    addNotification(`📊 Waste logged: Wet ${wet}kg, Dry ${dry}kg, Recyclables ${rec}kg. Total: ${total}kg.`);
+  }
+
+  function initMap() {
+    const vijayawadaCoords = [16.5062, 80.6480];
+    window.map = L.map('map').setView(vijayawadaCoords, 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: 'Map data © <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
+    }).addTo(window.map);
+
+    const dumpLocations = [
+      { name: "Ajit Singh Nagar Dump", coords: [16.5190, 80.6120] },
+      { name: "Gollapudi Dump Yard", coords: [16.5311, 80.5892] },
+      { name: "Auto Nagar Waste Site", coords: [16.5058, 80.6786] },
+      { name: "Krishna Lanka Area", coords: [16.5172, 80.6180] },
+      { name: "Benz Circle Waste Bin", coords: [16.5123, 80.6305] },
+      { name: "Ramavarappadu Ring Bin", coords: [16.5348, 80.6481] },
+      { name: "Patamata Trash Point", coords: [16.5169, 80.6654] },
+      { name: "Governorpet Municipal Bin", coords: [16.5153, 80.6232] },
+      { name: "Singarayakonda Market Dump", coords: [16.5285, 80.6367] },
+      { name: "Mogalrajpuram Collection Point", coords: [16.5135, 80.6342] }
+    ];
+
+    dumpLocations.forEach(loc => {
+      L.marker(loc.coords).addTo(window.map)
+        .bindPopup(`<b>${loc.name}</b><br>Garbage deposit area.`);
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", displayNotifications);
+</script>
+
+</body>
+</html>
+<div id="log" class="page">
+    <h2>📊 Waste Log</h2>
+    <form id="logForm">
+      <label>Dry Waste (kg):<input type="number" id="dry" step="0.1" min="0" required /></label>
+      <label>Wet Waste (kg):<input type="number" id="wet" step="0.1" min="0" required /></label>
+      <label>Recyclable Waste (kg):<input type="number" id="rec" step="0.1" min="0" required /></label>
+      <button type="submit">Add Log</button>
+    </form>
+    <div class="feature" id="logDisplay"></div>
+  </div>any portfolio or figma link ?
